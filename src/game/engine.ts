@@ -252,7 +252,6 @@ export class SoakerBrosEngine {
 
   private loadPhoto(): void {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = () => {
       this.photoImage = img;
       this.rebakeStickers();
@@ -490,6 +489,7 @@ export class SoakerBrosEngine {
     if (this.score > this.bestScore) {
       this.bestScore = this.score;
       this.isNewBest = true;
+      saveBest(this.difficultyId, this.bestScore);
     }
   }
 
@@ -1390,9 +1390,10 @@ export class SoakerBrosEngine {
     if (this.stageClearTimer <= 0) {
       this.stageClearTimer = 1.95;
       this.player.shrugTimer = 1.95;
-      const bonus = 800 * this.stageNumber;
-      this.addScore(bonus);
-      this.showBanner(`Stage ${this.stageNumber} Clear!`, `+${bonus.toLocaleString()} Bonus`, 1.85);
+      const rawBonus = 800 * this.stageNumber;
+      const shownBonus = Math.round(rawBonus * this.config.scoreFactor);
+      this.addScore(rawBonus);
+      this.showBanner(`Stage ${this.stageNumber} Clear!`, `+${shownBonus.toLocaleString()} Bonus`, 1.85);
       audio.playStageClear();
       audio.speak(pickRandom(WIPEOUT_LINES), { pitch: 1.15, rate: 1.2, cooldownMs: 600 });
       this.spawnBurst(this.player.x + this.player.w * 0.5, this.player.y, 22, 'star', [PALETTE.gold, PALETTE.waterLight, PALETTE.orange], 360, 280);
@@ -1432,8 +1433,8 @@ export class SoakerBrosEngine {
     if (p.lives <= 0) {
       this.phase = 'GAME_OVER';
       this.clearInputs();
-      if (this.score > this.bestScore) {
-        this.bestScore = this.score;
+      if (this.isNewBest || this.score > this.bestScore) {
+        this.bestScore = Math.max(this.bestScore, this.score);
         this.isNewBest = true;
         saveBest(this.difficultyId, this.bestScore);
       }
