@@ -1,0 +1,6 @@
+{
+  "name": "Wait A Min!",
+  "description": "A Snow Bros–style water-gun arcade platformer on a sunny campus courtyard—soak enemies into giant bubbles, kick them into chain strikes, collect upgrade flasks, and beat the Boss Bell.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
